@@ -64,6 +64,7 @@ function postWithToken(url) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 //generated with chatGPT https://chatgpt.com/c/68ffb7f6-3774-8333-8d6a-6af1abd1fc7a
+// Returns the alert so the caller can take it down with hideFloatingAlert. A timeout of 0 keeps it up until then.
 function showFloatingAlert(message, type = 'success', timeout = 4000) {
     const alertId = 'floating-alert-' + Date.now();
 
@@ -101,10 +102,7 @@ function showFloatingAlert(message, type = 'success', timeout = 4000) {
 
     // Auto-dismiss after a few seconds, unless the mouse is over it
     if (timeout > 0) {
-        const startDismissTimer = () => setTimeout(() => {
-            $alert.css('opacity', '0'); // fade out smoothly
-            setTimeout(() => $alert.remove(), 500); // match fade duration
-        }, timeout);
+        const startDismissTimer = () => setTimeout(() => hideFloatingAlert($alert, true), timeout);
 
         let dismissTimer = startDismissTimer();
 
@@ -114,6 +112,22 @@ function showFloatingAlert(message, type = 'success', timeout = 4000) {
             dismissTimer = startDismissTimer();
         });
     }
+
+    return $alert;
+}
+
+// Takes down an alert that showFloatingAlert returned: straight away, or with a fade. Safe to call more than once.
+function hideFloatingAlert($alert, fade = false) {
+    if (!$alert || !$alert.length)
+        return;
+
+    if (!fade) {
+        $alert.remove();
+        return;
+    }
+
+    $alert.css('opacity', '0');
+    setTimeout(() => $alert.remove(), 500); // match the fade duration
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
