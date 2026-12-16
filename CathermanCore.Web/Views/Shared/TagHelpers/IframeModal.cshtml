@@ -3,8 +3,8 @@
     
 }
 <div id="@Model.Id" class="modal" tabindex="-1" aria-labelledby="@(Model.Id)Label" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-scrollable" style="height: 700px; max-height: 700px;">
-        <div class="modal-content" style="height: 100%;">
+    <div class="modal-dialog">
+        <div class="modal-content">
             <div class="modal-header">
                 <h5 id="@(Model.Id)Label" class="modal-title"></h5>
                 <button type="button"
@@ -13,7 +13,7 @@
                         aria-label="Close">
                 </button>
             </div>
-            <div class="modal-body d-flex flex-column overflow-hidden">
+            <div class="modal-body">
             </div>
             <div class="modal-footer bg-white">
             </div>
@@ -21,8 +21,31 @@
     </div>
 </div>
 
+<style>
+    /* The dialog is as tall as its content but never taller than the window (less the dialog's own top and bottom
+           margin: .5rem, or 1.75rem from the sm breakpoint). The header and footer keep their size, so the footer
+           buttons stay on screen and the body scrolls instead. dvh follows mobile browser toolbars, vh is the fallback. */
+    # @Model.Id .modal-content {
+        max-height: calc(100vh - 1rem);
+        max-height: calc(100dvh - 1rem);
+    }
+
+    @@media (min-width: 576px) {
+        # @Model.Id .modal-content {
+            max-height: calc(100vh - 3.5rem);
+            max-height: calc(100dvh - 3.5rem);
+        }
+    }
+
+    # @Model.Id .modal-body {
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+</style>
+
 <script>
-    (function () {
+    (function() {
         let iframe = null;
         let interval = null;
         let footerObserver = null; // Store observer reference to disconnect on modal hide
@@ -37,8 +60,7 @@
             keyboard: true
         });
         window.iframeModal = {
-            show: function (url)
-            {
+            show: function(url) {
                 // Clear previous content & observers
                 footerObserver?.disconnect();
                 iframe?.parentElement?.removeChild(iframe);
@@ -46,19 +68,19 @@
                 
                 iframe = document.createElement('iframe');
 
-                iframe.addEventListener('load', function () 
-                {
+                iframe.addEventListener('load', function() {
                     // Clear previous content
                     modalTitle.innerText = '';
                     modalFooter.innerHTML = '';
 
-                    $('.modal-dialog').attr('class', 'modal-dialog');
+                    const $dialog = $(modalIframeElement).find('.modal-dialog');
+                    $dialog.attr('class', 'modal-dialog');
                     const modalSize = iframe.contentDocument?.querySelector('#iframeModalSize')?.value;
-                    if(modalSize)
-                        $('.modal-dialog').addClass(modalSize);
+                    if (modalSize)
+                        $dialog.addClass(modalSize);
 
                     clearInterval(interval); // a reload inside the iframe fires load again
-                    interval = setInterval(resizeIframe,500);
+                    interval = setInterval(resizeIframe, 500);
                     resizeIframe();
 
                     const titleElement = iframe.contentDocument.querySelector('title');
@@ -66,7 +88,7 @@
                     modalTitle.innerText = headerText;
 
                     const iframeFooter = iframe.contentDocument.querySelector('footer');
-                    if(!iframeFooter)
+                    if (!iframeFooter)
                         return;
 
                     const iframeFooterNodes = Array.from(iframeFooter.children);
@@ -99,12 +121,12 @@
 
                         element.removeAttribute("onclick");
 
-                        element.addEventListener('click', function (e) {
+                        element.addEventListener('click', function(e) {
                             e.preventDefault();
                             if (footerNode.tagName === 'A') {
                                 const href = footerNode.getAttribute('href');
                                 if (href) {
-                                    setTimeout(() => {window.iframeModal.show(href);}, 0);
+                                    setTimeout(() => { window.iframeModal.show(href); }, 0);
                                     return;
                                 }
                             }
@@ -112,8 +134,8 @@
                             footerNode?.click();
                         });
 
-                        if(footerNode?.hasAttribute('data-bs-dismiss') && footerNode.getAttribute('data-bs-dismiss') == 'modal')
-                            footerNode.addEventListener('click', function () {
+                        if (footerNode?.hasAttribute('data-bs-dismiss') && footerNode.getAttribute('data-bs-dismiss') == 'modal')
+                            footerNode.addEventListener('click', function() {
                                 modal.hide();
                             });
 
@@ -135,9 +157,10 @@
                 });
 
                 iframe.src = url;
+                iframe.style.display = 'block'; // an inline iframe leaves a few px below it, which would add a scrollbar
                 iframe.style.width = '100%';
                 iframe.style.height = '100%';
-                iframe.style.border = 'none';                        
+                iframe.style.border = 'none';
                 iframe.style.resize = 'both';
                 iframe.style.overflowY = 'auto';
                 iframe.style.overflowX = 'hidden';
@@ -162,9 +185,9 @@
             }
             else if (event.data?.task == 'reloadTopPage') {
                 modal.hide();
-                if(askToSaveChanges) {
+                if (askToSaveChanges) {
                     const $form = $('form:not(#logoutForm)');
-                    if($form.length) { 
+                    if ($form.length) {
                         $form.submit();
                         return;
                     }
@@ -189,18 +212,17 @@
             modalIframeElement.style.zIndex = '';
         });
 
-        function resizeIframe()
-        {
-             const body = iframe?.contentDocument?.body;
-             if (!body)
-                 return;
+        function resizeIframe() {
+            const body = iframe?.contentDocument?.body;
+            if (!body)
+                return;
 
-             // site.css gives the body min-height: 100vh, and inside the iframe 100vh is the iframe's own height.
-             // The same goes for documentElement.scrollHeight, which is never less than the viewport. Measured that
-             // way the content can never look shorter than the iframe, so the modal could grow but never shrink.
-             body.style.minHeight = '0';
-             iframe.style.height = body.scrollHeight + 'px';
-             modal.handleUpdate();
+            // site.css gives the body min-height: 100vh, and inside the iframe 100vh is the iframe's own height.
+            // The same goes for documentElement.scrollHeight, which is never less than the viewport. Measured that
+            // way the content can never look shorter than the iframe, so the modal could grow but never shrink.
+            body.style.minHeight = '0';
+            iframe.style.height = body.scrollHeight + 'px';
+            modal.handleUpdate();
         }
     })();
 </script>
