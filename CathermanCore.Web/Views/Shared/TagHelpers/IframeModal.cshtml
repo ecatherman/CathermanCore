@@ -57,6 +57,7 @@
                     if(modalSize)
                         $('.modal-dialog').addClass(modalSize);
 
+                    clearInterval(interval); // a reload inside the iframe fires load again
                     interval = setInterval(resizeIframe,500);
                     resizeIframe();
 
@@ -190,9 +191,15 @@
 
         function resizeIframe()
         {
-             const documentHeight = iframe?.contentDocument?.documentElement?.scrollHeight || 0;
-             const bodyHeight = iframe?.contentDocument?.body?.scrollHeight || 0;
-             iframe.style.height = Math.max(documentHeight, bodyHeight) + 'px';
+             const body = iframe?.contentDocument?.body;
+             if (!body)
+                 return;
+
+             // site.css gives the body min-height: 100vh, and inside the iframe 100vh is the iframe's own height.
+             // The same goes for documentElement.scrollHeight, which is never less than the viewport. Measured that
+             // way the content can never look shorter than the iframe, so the modal could grow but never shrink.
+             body.style.minHeight = '0';
+             iframe.style.height = body.scrollHeight + 'px';
              modal.handleUpdate();
         }
     })();
