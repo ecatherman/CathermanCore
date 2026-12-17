@@ -25,19 +25,19 @@
     /* The dialog is as tall as its content but never taller than the window (less the dialog's own top and bottom
            margin: .5rem, or 1.75rem from the sm breakpoint). The header and footer keep their size, so the footer
            buttons stay on screen and the body scrolls instead. dvh follows mobile browser toolbars, vh is the fallback. */
-    # @Model.Id .modal-content {
+    @($"#{Model.Id}") .modal-content {
         max-height: calc(100vh - 1rem);
         max-height: calc(100dvh - 1rem);
     }
 
     @@media (min-width: 576px) {
-        # @Model.Id .modal-content {
+        @($"#{Model.Id}") .modal-content {
             max-height: calc(100vh - 3.5rem);
             max-height: calc(100dvh - 3.5rem);
         }
     }
 
-    # @Model.Id .modal-body {
+    @($"#{Model.Id}") .modal-body {
         min-height: 0;
         overflow-x: hidden;
         overflow-y: auto;
